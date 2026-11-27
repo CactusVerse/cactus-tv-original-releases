@@ -15,6 +15,7 @@ jobs:
       - name: Preservar la version anterior y actualizar enlaces
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           mkdir -p original nueva
@@ -28,3 +29,13 @@ jobs:
           done
           gh release upload android-1.1.6-beta7 original/*HISTORICO.apk
           gh release upload android-1.1.6-beta7 nueva/*1.1.6-beta7.apk --clobber
+          cat > /tmp/downloader-notes.md <<'EOF'
+          # Compatibilidad Downloader: Cactus TV 1.2.0 SIN VPN
+
+          Los códigos 5910799 (Android TV) y 3720243 (Android celular) conservan
+          sus enlaces antiguos, pero ahora sirven APK de Cactus TV 1.2.0 Beta 11 SIN VPN.
+          Los archivos con nombre 1.1.6-beta7.apk son alias de compatibilidad
+          con la descarga 1.2.0. Las APK originales 1.1.6 están conservadas
+          con el sufijo HISTORICO.apk.
+          EOF
+          gh release edit android-1.1.6-beta7 --notes-file /tmp/downloader-notes.md
