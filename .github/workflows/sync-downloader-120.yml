@@ -1,0 +1,30 @@
+name: Sincronizar codigos Downloader con Android 1.2.0 sin VPN
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-downloader-120.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preservar la version anterior y actualizar enlaces
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p original nueva
+          for tipo in TV Celular; do
+            viejo="CactusTV-Android-${tipo}-1.1.6-beta7.apk"
+            nuevo="CactusTV-Android-${tipo}-1.2.0-beta11.apk"
+            gh release download android-1.1.6-beta7 --pattern "$viejo" --dir original
+            gh release download android-1.2.0-beta11 --pattern "$nuevo" --dir nueva
+            cp "nueva/$nuevo" "nueva/$viejo"
+            cp "original/$viejo" "original/CactusTV-Android-${tipo}-1.1.6-beta7-HISTORICO.apk"
+          done
+          gh release upload android-1.1.6-beta7 original/*HISTORICO.apk
+          gh release upload android-1.1.6-beta7 nueva/*1.1.6-beta7.apk --clobber
